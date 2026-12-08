@@ -1,4 +1,4 @@
-from typing import Dict, Tuple, Optional, List
+from typing import Dict, Tuple, Optional, List, Generic, Hashable, TypeVar
 from types import MethodType
 from copy import copy
 import os
@@ -13,10 +13,11 @@ from panqec import bsparse
 
 os.environ['PANQEC_ROOT_DIR'] = os.path.dirname(panqec.__file__)
 
-Operator = Dict[Tuple, str]  # Coordinate to pauli ('X', 'Y' or 'Z')
+Qubit = TypeVar('Qubit', bound=Hashable)
+Operator = Dict[Qubit, str]
 
 
-class SubsystemCode(metaclass=ABCMeta):
+class SubsystemCode(Generic[Qubit], metaclass=ABCMeta):
     """Base class for codes specified by generators of a gauge group.
 
     Subclasses define the geometry, gauge generators, stabilizer
@@ -64,11 +65,11 @@ class SubsystemCode(metaclass=ABCMeta):
         else:
             self._size = (L_x, L_y, L_z)
 
-        self._qubit_coordinates: List = []
+        self._qubit_coordinates: List[Qubit] = []
         self._stabilizer_coordinates: List[Tuple] = []
         self._gauge_coordinates: List[Tuple] = []
 
-        self._qubit_index: Dict[Tuple, int] = {}
+        self._qubit_index: Dict[Qubit, int] = {}
         self._stabilizer_index: Dict[Tuple, int] = {}
         self._gauge_index: Dict[Tuple, int] = {}
 
@@ -160,7 +161,7 @@ class SubsystemCode(metaclass=ABCMeta):
         return self._d
 
     @property
-    def qubit_coordinates(self) -> List[Tuple]:
+    def qubit_coordinates(self) -> List[Qubit]:
         """List of all the coordinates that contain a qubit"""
 
         if len(self._qubit_coordinates) == 0:
@@ -187,7 +188,7 @@ class SubsystemCode(metaclass=ABCMeta):
         return self._gauge_coordinates
 
     @property
-    def qubit_index(self) -> Dict[Tuple, int]:
+    def qubit_index(self) -> Dict[Qubit, int]:
         """Dictionary that assigns an index to a given qubit location"""
 
         if len(self._qubit_index) == 0:
@@ -481,7 +482,7 @@ class SubsystemCode(metaclass=ABCMeta):
 
         return syndrome[self.z_indices]
 
-    def to_bsf(self, operator: Operator) -> np.ndarray:
+    def to_bsf(self, operator: Operator[Qubit]) -> np.ndarray:
         """Convert an operator (given as a dictionary qubit_location -> pauli)
         to an array in the binary symplectic format.
 
@@ -507,7 +508,7 @@ class SubsystemCode(metaclass=ABCMeta):
 
         return bsf_operator
 
-    def from_bsf(self, bsf_operator: np.ndarray) -> Operator:
+    def from_bsf(self, bsf_operator: np.ndarray) -> Operator[Qubit]:
         """Convert an operator given as a sparse row in the binary
         symplectic format to a dictionary qubit_location -> pauli.
 
@@ -587,7 +588,7 @@ class SubsystemCode(metaclass=ABCMeta):
 
         return _is_gauge
 
-    def is_qubit(self, location: Tuple):
+    def is_qubit(self, location: Qubit):
         """Returns whether a given location in the coordinate system
         corresponds to a qubit or not. It is done by checking that the input
         location is a key in the dictionary `self.qubit_index`.
@@ -605,7 +606,7 @@ class SubsystemCode(metaclass=ABCMeta):
         return location in self.qubit_index
 
     @abstractmethod
-    def get_qubit_coordinates(self) -> List[Tuple]:
+    def get_qubit_coordinates(self) -> List[Qubit]:
         """Give the list of all the qubit coordinates, in a coordinate system
         that should contain both the qubits and the stabilizers.
         This function is used to set the attributes `self.qubit_coordinates`
@@ -634,7 +635,7 @@ class SubsystemCode(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def qubit_axis(self, location: Tuple) -> str:
+    def qubit_axis(self, location: Qubit) -> str:
         """ Return the orientation of a qubit sitting at given location
         (as a string representing the axis 'x', 'y' or 'z').
         Useful when qubits have an orientation in space, for instance when
@@ -683,7 +684,7 @@ class SubsystemCode(metaclass=ABCMeta):
 
         """
 
-    def get_stabilizer(self, location: Tuple) -> Operator:
+    def get_stabilizer(self, location: Tuple) -> Operator[Qubit]:
         """ Returns a stabilizer, formatted as dictionary that assigns a Pauli
         operator ('X', 'Y' or 'Z') to each qubit location in the support of
         the stabilizer.
@@ -707,7 +708,7 @@ class SubsystemCode(metaclass=ABCMeta):
 
         gauge_ops = self.get_stabilizer_gauge_operators(location)
 
-        stabilizer = {}
+        stabilizer: Operator[Qubit] = {}
         for gauge_coord in gauge_ops:
             for qubit, pauli in self.get_gauge_operator(gauge_coord).items():
                 self.site(stabilizer, pauli, qubit)
@@ -715,7 +716,7 @@ class SubsystemCode(metaclass=ABCMeta):
         return stabilizer
 
     @abstractmethod
-    def get_gauge_operator(self, gauge_coordinates: Tuple) -> Operator:
+    def get_gauge_operator(self, gauge_coordinates: Tuple) -> Operator[Qubit]:
         """ Returns a gauge operator, formatted as dictionary that assigns
         a Pauli operator ('X', 'Y' or 'Z') to each qubit location in the
         support of the gauge operator.
@@ -736,7 +737,7 @@ class SubsystemCode(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def get_logicals_x(self) -> List[Operator]:
+    def get_logicals_x(self) -> List[Operator[Qubit]]:
         """Returns the list of logical X operators, where each operator is a
         dictionary that assigns a Pauli operator ('X', 'Y' or 'Z') to each
         qubit location in its support.
@@ -750,7 +751,7 @@ class SubsystemCode(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def get_logicals_z(self) -> List[Operator]:
+    def get_logicals_z(self) -> List[Operator[Qubit]]:
         """Returns the list of logical Z operators, where each operator is a
         dictionary that assigns a Pauli operator ('X', 'Y' or 'Z') to each
         qubit location in its support.
@@ -880,7 +881,7 @@ class SubsystemCode(metaclass=ABCMeta):
         return representation
 
     def qubit_representation(self,
-                             location: Tuple,
+                             location: Qubit,
                              rotated_picture=False,
                              json_file=None) -> Dict:
         """Returns a dictionary of visualization parameters for the input
@@ -961,7 +962,9 @@ class SubsystemCode(metaclass=ABCMeta):
             ))
         return self._stabilizer_types
 
-    def site(self, operator: Operator, pauli: str, location: Tuple) -> None:
+    def site(
+        self, operator: Operator[Qubit], pauli: str, location: Qubit
+    ) -> None:
         """Apply a Pauli on operator at site location.
 
         Note that the operator is a (mutable) dict.

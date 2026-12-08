@@ -9,7 +9,7 @@ from typing import List, Dict, Callable, Union, Any, Optional, Tuple, Iterable
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
-from panqec.codes import StabilizerCode
+from panqec.codes import SubsystemCode
 from panqec.decoders import BaseDecoder
 from panqec.error_models import BaseErrorModel
 from panqec.config import (
@@ -431,7 +431,7 @@ def expand_input_ranges(data: dict) -> List[Dict]:
     return runs
 
 
-def _parse_code_dict(code_dict: Dict[str, Any]) -> StabilizerCode:
+def _parse_code_dict(code_dict: Dict[str, Any]) -> SubsystemCode:
     code_name = code_dict['name']
     code_params: Union[list, dict] = []
     if 'parameters' in code_dict:
@@ -459,7 +459,7 @@ def _parse_error_model_dict(noise_dict: Dict[str, Any]) -> BaseErrorModel:
 
 def _parse_decoder_dict(
     decoder_dict: Dict[str, Any],
-    code: StabilizerCode,
+    code: SubsystemCode,
     error_model: BaseErrorModel,
     error_rate: float
 ) -> BaseDecoder:

@@ -9,7 +9,6 @@ import numpy as np
 
 from panqec.codes import StabilizerCode
 
-Operator = Dict[Tuple, str]  # Location to pauli ('X','Y','Z')
 Coordinates = List[Tuple]  # List of locations
 Node = Tuple
 Edge = Tuple[Node, Node]
@@ -44,7 +43,10 @@ class Tetra:
         return repr(self)
 
 
-class TetrahedralColor3DCode(StabilizerCode):
+Operator = Dict[Tetra, str]
+
+
+class TetrahedralColor3DCode(StabilizerCode[Tetra]):
     """Tetrahedral 3D color code.
 
     The input ``L_x`` is interpreted as the odd code distance ``d``.  The
@@ -161,7 +163,7 @@ class TetrahedralColor3DCode(StabilizerCode):
         self._ensure_lattice()
         return self._edge_to_tetras
 
-    def get_qubit_coordinates(self) -> Coordinates:
+    def get_qubit_coordinates(self) -> List[Tetra]:
         self._ensure_lattice()
         return list(self._dual_tetrahedra)
 
@@ -287,9 +289,9 @@ class TetrahedralColor3DCode(StabilizerCode):
             )
         ]
 
-        vertex_to_tetras = {vertex: [] for vertex in vertices}
-        edge_to_tetras = {edge: [] for edge in edges}
-        vertex_to_edges = {vertex: [] for vertex in vertices}
+        vertex_to_tetras: Dict[Node, List[Tetra]] = {v: [] for v in vertices}
+        edge_to_tetras: Dict[Edge, List[Tetra]] = {edge: [] for edge in edges}
+        vertex_to_edges: Dict[Node, List[Edge]] = {v: [] for v in vertices}
 
         for edge in edges:
             u, v = edge
@@ -304,7 +306,7 @@ class TetrahedralColor3DCode(StabilizerCode):
 
         self._dual_vertices = sorted(vertices)
         self._dual_edges = sorted(edges)
-        self._dual_faces = sorted(faces)
+        self._dual_faces = sorted((a, b, c) for a, b, c in faces)
         self._dual_tetrahedra = sorted(tetrahedra)
         self._vertex_to_tetras = {
             vertex: sorted(tetras)
@@ -365,11 +367,11 @@ class TetrahedralColor3DCode(StabilizerCode):
             ]
 
             vertices.extend(red + green + yellow + blue)
-            rgy_layer = {
+            rgy_layer: Dict[Tuple[int, int], Node] = {
                 vertex[1:3]: vertex
                 for vertex in red + green + yellow
             }
-            rgb_layer = {
+            rgb_layer: Dict[Tuple[int, int], Node] = {
                 vertex[1:3]: vertex
                 for vertex in red + green + blue
             }
@@ -514,7 +516,7 @@ class TetrahedralColor3DCode(StabilizerCode):
             vertex: index
             for index, vertex in enumerate(sorted(vertices))
         }
-        adjacency = {vertex: set() for vertex in vertices}
+        adjacency: Dict[Node, set[Node]] = {v: set() for v in vertices}
         for u, v in edges:
             adjacency[u].add(v)
             adjacency[v].add(u)
@@ -644,8 +646,10 @@ class TetrahedralColor3DCode(StabilizerCode):
         return positions
 
     def _tetra_face_adjacency(self) -> Dict[Tetra, List[Tetra]]:
-        face_to_tetras: Dict[Tuple[Node, Node, Node], List[Tetra]] = {}
-        adjacency = {tetra: set() for tetra in self._dual_tetrahedra}
+        face_to_tetras: Dict[Tuple[Node, ...], List[Tetra]] = {}
+        adjacency: Dict[Tetra, set[Tetra]] = {
+            tetra: set() for tetra in self._dual_tetrahedra
+        }
 
         for tetra in self._dual_tetrahedra:
             for face in combinations(tetra.vertices, 3):
@@ -669,7 +673,7 @@ class TetrahedralColor3DCode(StabilizerCode):
     ) -> Dict[Tetra, int]:
         boundary = self.boundary_vertices[color]
         distances = {}
-        queue = deque()
+        queue: deque[Tetra] = deque()
 
         for tetra in self._vertex_to_tetras[boundary]:
             distances[tetra] = 0
@@ -709,7 +713,7 @@ class TetrahedralColor3DCode(StabilizerCode):
 
         if self._is_boundary_vertex(vertex):
             radius = max(m + 1, 2)
-            boundary_positions = {
+            boundary_positions: Dict[Node, np.ndarray] = {
                 self._BOUNDARY_BY_SIDE['left']: np.array(
                     [-radius, base_centroid_y/2, height/2], dtype=float
                 ),
@@ -745,7 +749,7 @@ class TetrahedralColor3DCode(StabilizerCode):
 
         vertices: List[float] = []
         triangles: List[int] = []
-        mesh_edges = set()
+        mesh_edges: set[Tuple[int, int]] = set()
         vertex_indices: Dict[Tetra, int] = {}
 
         def add_vertex(tetra: Tetra) -> int:
@@ -785,7 +789,9 @@ class TetrahedralColor3DCode(StabilizerCode):
             for edge in sorted(mesh_edges)
             for vertex_index in edge
         ]
-        mesh = {'vertices': vertices, 'triangles': triangles, 'edges': edges}
+        mesh: Dict[str, List[float] | List[int]] = {
+            'vertices': vertices, 'triangles': triangles, 'edges': edges
+        }
         self._cell_mesh_cache[vertex] = mesh
 
         return mesh
@@ -815,8 +821,8 @@ class TetrahedralColor3DCode(StabilizerCode):
         if mesh_edges is not None:
             for i, vertex_index in enumerate(face_indices):
                 next_vertex_index = face_indices[(i + 1) % len(face_indices)]
-                edge = tuple(sorted((vertex_index, next_vertex_index)))
-                mesh_edges.add(edge)
+                a, b = sorted((vertex_index, next_vertex_index))
+                mesh_edges.add((a, b))
 
         for i in range(1, len(face_indices) - 1):
             triangles.extend([

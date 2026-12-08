@@ -1,11 +1,9 @@
 from typing import Dict, Tuple, List
 from abc import abstractmethod
-from ._subsystem_code import SubsystemCode
-
-Operator = Dict[Tuple, str]  # Coordinate to pauli ('X', 'Y' or 'Z')
+from ._subsystem_code import Operator, Qubit, SubsystemCode
 
 
-class StabilizerCode(SubsystemCode):
+class StabilizerCode(SubsystemCode[Qubit]):
     """Abstract class for generic stabilizer codes (CSS or not)
 
     Any subclass should override the following four methods:
@@ -29,7 +27,7 @@ class StabilizerCode(SubsystemCode):
 
         return self.get_stabilizer_coordinates()
 
-    def get_gauge_operator(self, gauge_coordinate: Tuple) -> Operator:
+    def get_gauge_operator(self, gauge_coordinate: Tuple) -> Operator[Qubit]:
         return self.get_stabilizer(gauge_coordinate)
 
     def gauge_type(self, gauge_coordinate: Tuple) -> str:
@@ -42,7 +40,7 @@ class StabilizerCode(SubsystemCode):
         return [location]
 
     @abstractmethod
-    def get_stabilizer(self, location: Tuple) -> Operator:
+    def get_stabilizer(self, location: Tuple) -> Operator[Qubit]:
         """ Returns a stabilizer, formatted as dictionary that assigns a Pauli
         operator ('X', 'Y' or 'Z') to each qubit location in the support of
         the stabilizer.
