@@ -279,36 +279,40 @@ async function buildMenu() {
   codeFolder
     .add(params, "codeName", codes)
     .name("Code type")
-    .onChange(changeLatticeSize);
-  codeFolder
-    .add(params, "rotated")
-    .name("Rotated picture")
-    .onChange(changeLatticeSize);
-  codeFolder
-    .add(params, "coprime")
-    .name("Coprime dimensions")
-    .onChange(changeLatticeSize);
-  codeFolder
-    .add(params, "L", {
-      1: 1,
-      2: 2,
-      3: 3,
-      4: 4,
-      5: 5,
-      6: 6,
-      7: 7,
-      8: 8,
-      8: 8,
-      9: 9,
-      10: 10,
-      11: 11,
-      12: 12,
-    })
-    .name("Lattice size")
-    .onChange(changeLatticeSize);
+    .onChange(() => {
+      configureLatticeControls(codeFolder);
+      changeLatticeSize();
+    });
+  configureLatticeControls(codeFolder);
   codeFolder.open();
 
   updateMenu();
+}
+
+function configureLatticeControls(folder) {
+  const tetrahedral = params.codeName === "Tetrahedral 3D Color Code";
+  const hasRotatedPicture = !tetrahedral && params.codeName !== "Bacon-Shor";
+  for (const controller of [...folder.__controllers]) {
+    if (["L", "rotated", "coprime"].includes(controller.property)) {
+      controller.remove();
+    }
+  }
+
+  if (hasRotatedPicture) {
+    folder.add(params, "rotated").name("Rotated picture").onChange(changeLatticeSize);
+  } else {
+    params.rotated = false;
+  }
+  if (tetrahedral) {
+    params.coprime = false;
+  } else {
+    folder.add(params, "coprime").name("Coprime dimensions").onChange(changeLatticeSize);
+  }
+
+  const sizes = tetrahedral ? [3, 5, 7, 9, 11] : Array.from({length: 12}, (_, i) => i + 1);
+  if (!sizes.includes(Number(params.L))) params.L = sizes[0];
+  folder.add(params, "L", sizes).name(tetrahedral ? "Distance" : "Lattice size")
+    .onChange(changeLatticeSize);
 }
 
 async function updateMenu() {

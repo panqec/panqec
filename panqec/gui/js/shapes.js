@@ -11,8 +11,32 @@ var create_shape = {'sphere': sphere,
                     'triangle': triangle,
                     'hexagon': hexagon,
                     'polygon': polygon,
+                    'polyhedron': polyhedron,
                     'cuboctahedron': cuboctahedron,
                     'truncated_octahedron': truncated_octahedron}
+
+function polyhedron(location, params) {
+    // The backend supplies world coordinates. Center the geometry locally
+    // so the lattice can position this mesh like the other stabilizers.
+    const positions = new THREE.Float32BufferAttribute(params.vertices, 3);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', positions);
+    geometry.translate(-location[0], -location[1], -location[2]);
+    geometry.setIndex(params.triangles);
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+        transparent: true, side: THREE.DoubleSide
+    }));
+    mesh.position.fromArray(location);
+
+    const outline = new THREE.BufferGeometry();
+    outline.setAttribute('position', positions);
+    outline.setIndex(params.edges);
+    mesh.add(new THREE.LineSegments(outline, new THREE.LineBasicMaterial({
+        color: 0x000000, transparent: true
+    })));
+    return mesh;
+}
 
 function sphere(location, params) {
     var x = location[0];

@@ -222,15 +222,10 @@ class TetrahedralColor3DCode(StabilizerCode[Tetra]):
         return 'none'
 
     def get_logicals_x(self) -> List[Operator]:
-        self._ensure_lattice()
-        boundary = self.boundary_vertices['red']
-
-        return [
-            {
-                tetra: 'X'
-                for tetra in self._vertex_to_tetras[boundary]
-            }
-        ]
+        # A primal edge carries a logical X string of length d.
+        boundaries = self.boundary_vertices
+        edge = self._edge(boundaries['red'], boundaries['blue'])
+        return [{tetra: 'X' for tetra in self.edge_to_tetras[edge]}]
 
     def get_logicals_z(self) -> List[Operator]:
         self._ensure_lattice()

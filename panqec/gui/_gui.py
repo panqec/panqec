@@ -8,7 +8,8 @@ from panqec.codes import (
     Toric3DCode, RotatedPlanar3DCode, RhombicToricCode, RhombicPlanarCode,
     Planar3DCode, RotatedToric3DCode, XCubeCode,
     HollowPlanar3DCode, HollowRhombicCode,
-    Color3DCode, Color666PlanarCode, Color666ToricCode, Color488Code
+    Color3DCode, Color666PlanarCode, Color666ToricCode, Color488Code,
+    BaconShorCode, TetrahedralColor3DCode
 )
 from panqec.decoders import (
     MatchingDecoder, RotatedSweepMatchDecoder,
@@ -23,6 +24,7 @@ import argparse
 
 codes = {'Toric 2D': Toric2DCode,
          'Planar 2D': Planar2DCode,
+         'Bacon-Shor': BaconShorCode,
          'Rotated Planar 2D': RotatedPlanar2DCode,
          '6.6.6 Color Code (toric)': Color666ToricCode,
          '6.6.6 Color Code (planar)': Color666PlanarCode,
@@ -36,7 +38,8 @@ codes = {'Toric 2D': Toric2DCode,
          'XCube': XCubeCode,
          'Hollow Planar 3D': HollowPlanar3DCode,
          'Hollow Rhombic Code': HollowRhombicCode,
-         '3D Color Code': Color3DCode}
+         '3D Color Code': Color3DCode,
+         'Tetrahedral 3D Color Code': TetrahedralColor3DCode}
 
 noise_directions = {'Pure X': (1, 0, 0),
                     'Pure Y': (0, 1, 0),

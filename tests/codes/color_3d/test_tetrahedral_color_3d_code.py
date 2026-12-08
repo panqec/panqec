@@ -144,8 +144,9 @@ def test_logicals_have_expected_boundary_supports(code):
     logical_x = code.get_logicals_x()[0]
     logical_z = code.get_logicals_z()[0]
 
-    assert len(logical_x) == 3*m*(m + 1) + 1
+    assert len(logical_x) == d
     assert len(logical_z) == 3*m*(m + 1) + 1
+    assert code.d == d
 
     logical_commutator = bs_prod(code.logicals_x, code.logicals_z)
     assert np.array_equal(to_array(logical_commutator), np.eye(1))
