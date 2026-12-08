@@ -11,7 +11,8 @@ from .codes import (
     Toric2DCode, Planar2DCode, RotatedPlanar2DCode,
     Toric3DCode, RotatedPlanar3DCode, RotatedToric3DCode,
     Color666PlanarCode, Color666ToricCode, Color488Code,
-    BaconShorCode, Color3DCode, RhombicToricCode, RhombicPlanarCode,
+    BaconShorCode, Color3DCode, TetrahedralColor3DCode,
+    RhombicToricCode, RhombicPlanarCode,
     XCubeCode, HollowPlanar3DCode, HollowRhombicCode
 )
 from .decoders import (
@@ -60,6 +61,7 @@ CODES = {
     'Color666ToricCode': Color666ToricCode,
     'Color488Code': Color488Code,
     'Color3DCode': Color3DCode,
+    'TetrahedralColor3DCode': TetrahedralColor3DCode,
     'BaconShorCode': BaconShorCode,
     'Toric3DCode': Toric3DCode,
     'Planar3DCode': RotatedPlanar3DCode,
