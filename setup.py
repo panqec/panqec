@@ -11,6 +11,7 @@ setup(
     url='http://github.com/panqec/panqec',
     author='Eric Huang',
     email='ehuang1@perimeterinstitute.ca',
+    python_requires='>=3.11',
     packages=find_packages(),
     setup_requires=['setuptools_scm'],
     include_package_data=True,
