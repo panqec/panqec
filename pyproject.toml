@@ -11,6 +11,4 @@ dynamic = ["version", "description", "authors", "license", "urls", "dependencies
 dev = ["pytest>=8"]
 
 [tool.uv]
-# The GUI server's virtual CPU lacks the x86-64-v2 baseline used by NumPy 2.4+.
-constraint-dependencies = ["numpy<2.4; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 cache-keys = [{ file = "pyproject.toml" }, { file = "setup.py" }, { file = "requirements/common.txt" }]
