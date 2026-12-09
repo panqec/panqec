@@ -1,5 +1,5 @@
 import numpy as np
-from typing import Optional
+from typing import Dict, List, Optional
 import webbrowser
 import argparse
 
@@ -69,7 +69,7 @@ class GUI():
 
         self.codes = codes
         self.decoders = decoders
-        self._code_names = {}
+        self._code_names: Dict[str, List[str]] = {}
         self.json_file = json_file
 
         self.add_all_routes()

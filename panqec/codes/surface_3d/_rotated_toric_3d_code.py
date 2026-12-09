@@ -34,8 +34,8 @@ class RotatedToric3DCode(StabilizerCode):
     -----
     Similar to :class:`panqec.codes.surface_2d.RotatedPlanar2DCode` but with
     periodic boundaries in x and y direction on each layer,
-    connected with vertical (z) edge qubits in between each layer except for the
-    top and bottom where the are smooth boundaries on the boundary planes
+    connected with vertical (z) edge qubits in between each layer except for
+    the top and bottom where the are smooth boundaries on the boundary planes
     orthogonal to z.
 
     Subthreshold scaling is better in this code with certain values of Lx and

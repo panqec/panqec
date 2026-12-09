@@ -868,9 +868,10 @@ class SubsystemCode(Generic[Qubit], metaclass=ABCMeta):
             data = json.load(f)
 
         code_name = self.id
+        stabilizers_data = data[code_name]['stabilizers']
         picture = (
             'rotated'
-            if rotated_picture and data[code_name]['stabilizers'].get('rotated')
+            if rotated_picture and stabilizers_data.get('rotated')
             else 'kitaev'
         )
 

@@ -444,7 +444,7 @@ def _parse_code_dict(code_dict: Dict[str, Any]) -> SubsystemCode:
     if 'parameters' in code_dict:
         code_params = code_dict['parameters']
 
-        if code_name == 'FoliatedCode':
+        if code_name == 'FoliatedCode' and isinstance(code_params, dict):
             base_code_class = CODES[code_params['base_code']]
             base_code_params = code_params['base_code_params']
             base_code = base_code_class(**base_code_params)

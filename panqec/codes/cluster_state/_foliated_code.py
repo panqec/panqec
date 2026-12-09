@@ -26,13 +26,13 @@ class FoliatedCode:
         self.base_code = base_code
         self.n_layers = n_layers
 
-        self._qubit_index = {}
-        self._stabilizer_index = {}
-        self._qubit_coordinates = []
-        self._ancilla_coordinates = []
-        self._primal_coordinates = []
-        self._dual_coordinates = []
-        self._stabilizer_coordinates = []
+        self._qubit_index: Dict[Tuple, int] = {}
+        self._stabilizer_index: Dict[Tuple, int] = {}
+        self._qubit_coordinates: List[Tuple] = []
+        self._ancilla_coordinates: List[Tuple] = []
+        self._primal_coordinates: List[Tuple] = []
+        self._dual_coordinates: List[Tuple] = []
+        self._stabilizer_coordinates: List[Tuple] = []
 
         self._H_primal = None
         self._H_dual = None
@@ -75,20 +75,20 @@ class FoliatedCode:
     def n_stabilizers(self) -> int:
         return len(self.stabilizer_coordinates)
 
-    def is_qubit(self, coord: List[Tuple]) -> bool:
+    def is_qubit(self, coord: Tuple) -> bool:
         return (coord in self.qubit_coordinates)
 
-    def is_ancilla(self, coord: List[Tuple]) -> bool:
+    def is_ancilla(self, coord: Tuple) -> bool:
         return (coord in self.ancilla_coordinates)
 
-    def is_data(self, coord: List[Tuple]) -> bool:
+    def is_data(self, coord: Tuple) -> bool:
         return (not self.is_ancilla(coord))
 
-    def is_primal(self, coord: List[Tuple]) -> bool:
+    def is_primal(self, coord: Tuple) -> bool:
         return ((self.is_ancilla(coord) and coord[-1] % 2 == 0) or
                 (self.is_data(coord) and coord[-1] % 2 == 1))
 
-    def is_dual(self, coord: List[Tuple]) -> bool:
+    def is_dual(self, coord: Tuple) -> bool:
         return not self.is_primal(coord)
 
     @property
