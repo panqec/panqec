@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panqec"
+requires-python = ">=3.11"
+dynamic = ["version", "description", "authors", "license", "urls", "dependencies"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "setup.py" }, { file = "requirements/common.txt" }]

@@ -34,6 +34,10 @@ PanQEC documentation is available at [panqec.readthedocs.io](https://panqec.read
 
 You can install it using `pip install panqec`.
 
+From a checkout, use `uv sync --locked` and run the GUI with
+`uv run panqec start-gui`. For a runtime-only server environment, use
+`uv sync --locked --no-dev`.
+
 # Start the GUI
 
 To start the GUI, run
