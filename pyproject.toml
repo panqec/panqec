@@ -7,6 +7,9 @@ name = "panqec"
 requires-python = ">=3.11"
 dynamic = ["version", "description", "authors", "license", "urls", "dependencies"]
 
+[project.optional-dependencies]
+server = ["gunicorn"]
+
 [dependency-groups]
 dev = ["pytest>=8"]
 

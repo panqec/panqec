@@ -357,6 +357,15 @@ wheels = [
 ]
 
 [[package]]
+name = "gunicorn"
+version = "27.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/fc/7fd4bbebc1d17394a5c98f0ef565da3341dbb664748d1bebedefead356ee/gunicorn-27.0.1.tar.gz", hash = "sha256:b1514965361c8b7e8107a80aa2a92636878df1ccfac6dd204a676426e04d9e3e", size = 876901, upload-time = "2026-11-12T22:41:11.334Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f7/46/19ce73424bc4bcac3f0c104950fa776abdfa4515f25104916a62b63b672a/gunicorn-27.0.1-py3-none-any.whl", hash = "sha256:378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10", size = 263696, upload-time = "2026-11-12T22:41:09.798Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1096,6 +1105,11 @@ dependencies = [
     { name = "tqdm" },
 ]
 
+[package.optional-dependencies]
+server = [
+    { name = "gunicorn" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
@@ -1106,6 +1120,7 @@ requires-dist = [
     { name = "click", specifier = ">=8.1.3" },
     { name = "flask", specifier = ">=3.0" },
     { name = "flask-cors" },
+    { name = "gunicorn", marker = "extra == 'server'" },
     { name = "ldpc", specifier = ">=2.1.5" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "networkx" },
@@ -1120,6 +1135,7 @@ requires-dist = [
     { name = "stim" },
     { name = "tqdm", specifier = ">=4.59.0" },
 ]
+provides-extras = ["server"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]
