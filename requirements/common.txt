@@ -10,7 +10,3 @@ Flask>=3.0
 Flask-Cors
 ldpc>=2.1.5
 PyMatching>=2.2.1
-networkx
-stim
-sinter
-plotly

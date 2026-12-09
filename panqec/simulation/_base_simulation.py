@@ -3,22 +3,19 @@ API for running simulations.
 """
 from abc import ABCMeta, abstractmethod
 from json import JSONDecodeError
-from typing import Generic, TypeVar, Union
 import datetime
 import os
 import numpy as np
-from panqec.codes import FoliatedCode, StabilizerCode
+from panqec.codes import StabilizerCode
 from panqec.error_models import BaseErrorModel
 from panqec.utils import load_json, save_json
 
-CodeType = TypeVar('CodeType', bound=Union[StabilizerCode, FoliatedCode])
 
-
-class BaseSimulation(Generic[CodeType], metaclass=ABCMeta):
+class BaseSimulation(metaclass=ABCMeta):
     """Quantum Error Correction Simulation."""
 
     start_time: datetime.datetime
-    code: CodeType
+    code: StabilizerCode
     error_model: BaseErrorModel
     label: str
     _results: dict = {}
@@ -26,7 +23,7 @@ class BaseSimulation(Generic[CodeType], metaclass=ABCMeta):
 
     def __init__(
         self,
-        code: CodeType,
+        code: StabilizerCode,
         error_model: BaseErrorModel,
         compress: bool = True,
         verbose=True,

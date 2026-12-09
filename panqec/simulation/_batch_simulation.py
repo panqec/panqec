@@ -17,8 +17,7 @@ from panqec.config import (
 )
 from panqec.utils import identity, load_json, save_json
 from . import (
-    BaseSimulation, DirectSimulation, SplittingSimulation,
-    ClusterStateSimulation
+    BaseSimulation, DirectSimulation, SplittingSimulation
 )
 from panqec.analysis import Analysis
 
@@ -200,26 +199,20 @@ class BatchSimulation():
             simulation.n_results for simulation in self._simulations
         ])
 
-        if self.method == 'cluster-state':
-            for simulation in progress(self._simulations):
-                simulation.run(n_trials)
-                self.save_file()
-
-        else:
-            for i_trial in progress(list(range(min_current_trial, n_trials))):
-                for simulation in self._simulations:
-                    if simulation.n_results < n_trials:
-                        simulation.run(1)
-                if i_trial > 0:
-                    if i_trial % self.update_frequency == 0:
-                        self.on_update(n_trials)
-                    if i_trial % self.save_frequency == 0:
-                        self.save_results()
-                if i_trial == n_trials - 1:
+        for i_trial in progress(list(range(min_current_trial, n_trials))):
+            for simulation in self._simulations:
+                if simulation.n_results < n_trials:
+                    simulation.run(1)
+            if i_trial > 0:
+                if i_trial % self.update_frequency == 0:
                     self.on_update(n_trials)
+                if i_trial % self.save_frequency == 0:
                     self.save_results()
+            if i_trial == n_trials - 1:
+                self.on_update(n_trials)
+                self.save_results()
 
-                self._log_progress(i_trial, n_trials)
+            self._log_progress(i_trial, n_trials)
 
         # for simulation in self._simulations:
         #     if self.verbose:
@@ -306,7 +299,7 @@ class BatchSimulation():
 
             batch_result['noise_direction'] = sim.error_model.direction
 
-            if self.method == 'direct' or self.method == 'cluster-state':
+            if self.method == 'direct':
                 if len(sim.results['effective_error']) > 0:
                     batch_result['p_x'] = np.array(
                         sim.results['effective_error']
@@ -443,17 +436,6 @@ def _parse_code_dict(code_dict: Dict[str, Any]) -> SubsystemCode:
     code_params: Union[list, dict] = []
     if 'parameters' in code_dict:
         code_params = code_dict['parameters']
-
-        if code_name == 'FoliatedCode' and isinstance(code_params, dict):
-            base_code_class = CODES[code_params['base_code']]
-            base_code_params = code_params['base_code_params']
-            base_code = base_code_class(**base_code_params)
-
-            code_params = {
-                'base_code': base_code,
-                'n_layers': code_params['n_layers']
-            }
-
     code_class = CODES[code_name]
     if isinstance(code_params, dict):
         code = code_class(**code_params)  # type: ignore
@@ -600,16 +582,6 @@ def get_simulations(data: dict, verbose: bool = True) -> List[BaseSimulation]:
                 code, error_model, decoders, error_rates,
                 verbose=verbose, **method_params
             ))
-
-    if method == 'cluster-state':
-        for code, error_model, decoder_dict, error_rate in instances:
-            decoder = _parse_decoder_dict(decoder_dict, code.base_code,
-                                          error_model, error_rate)
-
-            sim = ClusterStateSimulation(code, error_model, decoder,
-                                         error_rate, verbose=verbose,
-                                         **method_params)
-            simulations.append(sim)
 
     return simulations
 

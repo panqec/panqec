@@ -13,7 +13,7 @@ from .codes import (
     Color666PlanarCode, Color666ToricCode, Color488Code,
     BaconShorCode, Color3DCode, TetrahedralColor3DCode,
     RhombicToricCode, RhombicPlanarCode,
-    XCubeCode, HollowPlanar3DCode, HollowRhombicCode, FoliatedCode
+    XCubeCode, HollowPlanar3DCode, HollowRhombicCode
 )
 from .decoders import (
     SweepMatchDecoder, XCubeMatchingDecoder,
@@ -71,8 +71,7 @@ CODES = {
     'RhombicPlanarCode': RhombicPlanarCode,
     'XCubeCode': XCubeCode,
     'HollowPlanar3DCode': HollowPlanar3DCode,
-    'HollowRhombicCode': HollowRhombicCode,
-    'FoliatedCode': FoliatedCode
+    'HollowRhombicCode': HollowRhombicCode
 }
 ERROR_MODELS = {
     'PauliErrorModel': PauliErrorModel
