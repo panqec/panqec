@@ -15,8 +15,29 @@ var create_shape = {'sphere': sphere,
                     'triangle': triangle,
                     'hexagon': hexagon,
                     'polygon': polygon,
+                    'polyhedron': polyhedron,
                     'cuboctahedron': cuboctahedron,
                     'truncated_octahedron': truncated_octahedron}
+
+function polyhedron(location, params) {
+    // The server visualizer computes lattice bounds from world-space vertices.
+    const positions = new THREE.Float32BufferAttribute(params.vertices, 3);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', positions);
+    geometry.setIndex(params.triangles);
+    geometry.computeVertexNormals();
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshToonMaterial({
+        transparent: true, side: THREE.DoubleSide
+    }));
+
+    const outline = new THREE.BufferGeometry();
+    outline.setAttribute('position', positions);
+    outline.setIndex(params.edges);
+    mesh.add(new THREE.LineSegments(outline, new THREE.LineBasicMaterial({
+        color: 0x000000, transparent: true
+    })));
+    return mesh;
+}
 
 function sphere(location, params) {
     var x = location[0];

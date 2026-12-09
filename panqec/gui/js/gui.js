@@ -214,7 +214,7 @@ class Interface {
     }
 
     async changeLatticeSize() {
-        this.params.Lx = parseInt(this.params.Lx)
+        this.params.Lx = Number(this.latticeSize)
         this.params.Ly = this.params.Lx;
         this.params.Lz = this.params.Lx;
 
@@ -308,14 +308,41 @@ class Interface {
 
         var codes = await this.getCodeNames();
 
-        codeFolder.add(this.params, 'codeName', codes).name('Code type').onChange(this.changeLatticeSize.bind(this));
-        codeFolder.add(this.params, 'rotated').name('Rotated picture').onChange(this.changeLatticeSize.bind(this));
-        codeFolder.add(this.params, 'coprime').name('Coprime dimensions').onChange(this.changeLatticeSize.bind(this));
-        codeFolder.add(this.params, 'Lx', {'1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8,
-                                    '8': 8, '9': 9, '10':10, '11':11, '12': 12}).name('Lattice size').onChange(this.changeLatticeSize.bind(this));
+        this.latticeSize = this.params.Ly;
+        codeFolder.add(this.params, 'codeName', codes).name('Code type').onChange(() => {
+            this.configureLatticeControls(codeFolder);
+            this.changeLatticeSize();
+        });
+        this.configureLatticeControls(codeFolder);
         codeFolder.open();
 
         this.updateMenu();
+    }
+
+    configureLatticeControls(folder) {
+        const tetrahedral = this.params.codeName === 'Tetrahedral 3D Color Code';
+        const reload = this.changeLatticeSize.bind(this);
+        for (const controller of [...folder.__controllers]) {
+            if (['rotated', 'coprime', 'latticeSize'].includes(controller.property)) {
+                controller.remove();
+            }
+        }
+
+        if (tetrahedral || this.params.codeName === 'Bacon-Shor') {
+            this.params.rotated = false;
+        } else {
+            folder.add(this.params, 'rotated').name('Rotated picture').onChange(reload);
+        }
+        if (tetrahedral) {
+            this.params.coprime = false;
+        } else {
+            folder.add(this.params, 'coprime').name('Coprime dimensions').onChange(reload);
+        }
+
+        const sizes = tetrahedral ? [3, 5, 7, 9, 11] : Array.from({length: 12}, (_, i) => i + 1);
+        if (!sizes.includes(Number(this.latticeSize))) this.latticeSize = sizes[0];
+        folder.add(this, 'latticeSize', sizes).name(tetrahedral ? 'Distance' : 'Lattice size')
+            .onChange(reload);
     }
 
     async updateMenu() {

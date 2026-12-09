@@ -8,25 +8,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.8', '3.9', '3.10']
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+        dependencies: [latest]
+        include:
+          - python-version: '3.11'
+            dependencies: minimum
 
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v2
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install package and dependencies
-      run: |
-        pip install -r requirements/prod.txt
-    - name: Lint with flake8
-      run: |
-        pip install flake8
-        # stop the build if there are Python syntax errors or undefined names
-        make lint
-    - name: Test with pytest
-      run: |
-        pytest
-    - name: Install dev requirements
-      run: |
-        pip install -r requirements/dev.txt
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Constrain direct runtime dependencies to their minimum versions
+        if: matrix.dependencies == 'minimum'
+        run: |
+          sed 's/>=/==/' requirements/common.txt > "$RUNNER_TEMP/minimum.txt"
+          echo "PIP_CONSTRAINT=$RUNNER_TEMP/minimum.txt" >> "$GITHUB_ENV"
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/prod.txt
+          python -m pip check
+      - name: Run tests
+        run: python -m pytest
+      - name: Check development installation and lint
+        if: matrix.python-version == '3.12'
+        run: |
+          python -m pip install -r requirements/dev.txt
+          python -m pip check
+          make lint

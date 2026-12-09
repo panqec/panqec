@@ -13,12 +13,14 @@ from panqec.codes import (
     Toric3DCode, RotatedPlanar3DCode, RhombicToricCode, RhombicPlanarCode,
     Planar3DCode, RotatedToric3DCode, XCubeCode,
     HollowPlanar3DCode, HollowRhombicCode,
-    Color3DCode, Color666PlanarCode, Color666ToricCode, Color488Code
+    Color3DCode, Color666PlanarCode, Color666ToricCode, Color488Code,
+    BaconShorCode, TetrahedralColor3DCode
 )
 from panqec.decoders import (
     MatchingDecoder, RotatedSweepMatchDecoder,
     SweepMatchDecoder, BeliefPropagationOSDDecoder,
-    MemoryBeliefPropagationDecoder, XCubeMatchingDecoder
+    MemoryBeliefPropagationDecoder, XCubeMatchingDecoder,
+    UnionFindDecoder
 )
 from panqec.error_models import PauliErrorModel
 
@@ -40,7 +42,8 @@ codes = {
     'Hollow Planar 3D': HollowPlanar3DCode,
     'Hollow Rhombic Code': HollowRhombicCode,
     '3D Color Code': Color3DCode,
-    # 'Bacon-Shor Code': BaconShorCode
+    'Bacon-Shor': BaconShorCode,
+    'Tetrahedral 3D Color Code': TetrahedralColor3DCode,
 }
 
 noise_directions = {'Pure X': (1, 0, 0),
@@ -49,6 +52,7 @@ noise_directions = {'Pure X': (1, 0, 0),
                     'Depolarizing': (1/3, 1/3, 1/3)}
 
 decoders = {'BP-OSD': BeliefPropagationOSDDecoder,
+            'Union-Find': UnionFindDecoder,
             'MBP': MemoryBeliefPropagationDecoder,
             'SweepMatch': SweepMatchDecoder,
             'RotatedSweepMatch': RotatedSweepMatchDecoder,

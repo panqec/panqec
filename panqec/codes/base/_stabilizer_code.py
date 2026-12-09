@@ -1,16 +1,9 @@
-from typing import Dict, Tuple, Optional, List
+from typing import Dict, Tuple, List
 from abc import abstractmethod
-import os
-from ._subsystem_code import SubsystemCode
-
-import panqec
-
-os.environ['PANQEC_ROOT_DIR'] = os.path.dirname(panqec.__file__)
-
-Operator = Dict[Tuple, str]  # Coordinate to pauli ('X', 'Y' or 'Z')
+from ._subsystem_code import Operator, Qubit, SubsystemCode
 
 
-class StabilizerCode(SubsystemCode):
+class StabilizerCode(SubsystemCode[Qubit]):
     """Abstract class for generic stabilizer codes (CSS or not)
 
     Any subclass should override the following four methods:
@@ -26,26 +19,7 @@ class StabilizerCode(SubsystemCode):
     to make a visualization in the GUI or calculate thresholds.
     """
 
-    def __init__(
-        self,
-        L_x: int,
-        L_y: Optional[int] = None,
-        L_z: Optional[int] = None,
-    ):
-        """Constructor for the StabilizerCode class
-
-        Parameters
-        ----------
-        L_x : int
-            Dimension of the lattice in the x direction (or in all directions
-            if L_y and L_z are not given)
-        L_y: int, optional
-            Dimension of the lattice in the y direction
-        L_z: int, optional
-            Dimension of the lattice in the z direction
-        """
-
-        super().__init__(L_x, L_y, L_z)
+    _deformation_operator = "get_stabilizer"
 
     def get_gauge_coordinates(self) -> List[Tuple]:
         """"Coordinates of all the gauge operators.
@@ -53,7 +27,7 @@ class StabilizerCode(SubsystemCode):
 
         return self.get_stabilizer_coordinates()
 
-    def get_gauge_operator(self, gauge_coordinate: Tuple) -> Operator:
+    def get_gauge_operator(self, gauge_coordinate: Tuple) -> Operator[Qubit]:
         return self.get_stabilizer(gauge_coordinate)
 
     def gauge_type(self, gauge_coordinate: Tuple) -> str:
@@ -62,11 +36,11 @@ class StabilizerCode(SubsystemCode):
     def gauge_representation(self, gauge_coordinate: Tuple) -> Dict:
         return self.stabilizer_representation(gauge_coordinate)
 
-    def get_stabilizer_gauge_operators(self, location: Tuple) -> Operator:
+    def get_stabilizer_gauge_operators(self, location: Tuple) -> List[Tuple]:
         return [location]
 
     @abstractmethod
-    def get_stabilizer(self, location: Tuple) -> Operator:
+    def get_stabilizer(self, location: Tuple) -> Operator[Qubit]:
         """ Returns a stabilizer, formatted as dictionary that assigns a Pauli
         operator ('X', 'Y' or 'Z') to each qubit location in the support of
         the stabilizer.

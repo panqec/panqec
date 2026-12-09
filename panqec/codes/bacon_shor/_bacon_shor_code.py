@@ -1,5 +1,5 @@
 from typing import Tuple, Dict, List
-from panqec.codes import SubsystemCode
+from panqec.codes.base import SubsystemCode
 
 Operator = Dict[Tuple, str]  # Location to pauli ('X', 'Y' or 'Z')
 Coordinates = List[Tuple]  # List of locations
@@ -36,8 +36,6 @@ class BaconShorCode(SubsystemCode):
         for x in range(0, 2*Lx+1, 2):
             for y in range(1, 2*Ly+1, 2):
                 coordinates.append((x, y))
-
-        print("Coord", coordinates)
 
         return coordinates
 
@@ -78,7 +76,7 @@ class BaconShorCode(SubsystemCode):
         Lx, Ly = self.size
         x, y, _ = stabilizer_coord
 
-        gauge_coordinates = []
+        gauge_coordinates: List[Tuple] = []
         if pauli == 'X':
             for gauge_y in range(0, 2*Ly+1, 2):
                 gauge_coordinates.append((x, gauge_y))

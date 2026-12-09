@@ -1,5 +1,5 @@
 import numpy as np
-from ldpc import bposd_decoder
+from ldpc import BpOsdDecoder
 from panqec.codes import StabilizerCode
 from panqec.error_models import BaseErrorModel
 from panqec.decoders import BaseDecoder
@@ -16,7 +16,7 @@ class BeliefPropagationOSDDecoder(BaseDecoder):
                  max_bp_iter: int = 1000,
                  channel_update: bool = False,
                  osd_order: int = 10,
-                 bp_method: str = 'msl'):
+                 bp_method: str = 'minimum_sum'):
         super().__init__(code, error_model, error_rate)
         self._max_bp_iter = max_bp_iter
         self._channel_update = channel_update
@@ -81,33 +81,37 @@ class BeliefPropagationOSDDecoder(BaseDecoder):
         is_css = self.code.is_css
 
         if is_css:
-            self.z_decoder = bposd_decoder(
+            # print("is_css")
+            self.z_decoder = BpOsdDecoder(
                 self.code.Hx,
                 error_rate=self.error_rate,
                 max_iter=self._max_bp_iter,
                 bp_method=self._bp_method,
-                ms_scaling_factor=0,
+                ms_scaling_factor=0.,
+                schedule="serial",
                 osd_method="osd_cs",  # Choose from: "osd_e", "osd_cs", "osd0"
                 osd_order=self._osd_order
             )
 
-            self.x_decoder = bposd_decoder(
+            self.x_decoder = BpOsdDecoder(
                 self.code.Hz,
                 error_rate=self.error_rate,
                 max_iter=self._max_bp_iter,
                 bp_method=self._bp_method,
-                ms_scaling_factor=0,
+                ms_scaling_factor=0.,
+                schedule="serial",
                 osd_method="osd_cs",  # Choose from: "osd_e", "osd_cs", "osd0"
                 osd_order=self._osd_order
             )
 
         else:
-            self.decoder = bposd_decoder(
+            # print("non css decoder")
+            self.decoder = BpOsdDecoder(
                 self.code.stabilizer_matrix,
                 error_rate=self.error_rate,
                 max_iter=self._max_bp_iter,
                 bp_method=self._bp_method,
-                ms_scaling_factor=0,
+                ms_scaling_factor=0.,
                 osd_method="osd_cs",  # Choose from: "osd_e", "osd_cs", "osd0"
                 osd_order=self._osd_order
             )
@@ -128,6 +132,7 @@ class BeliefPropagationOSDDecoder(BaseDecoder):
             syndrome_x = self.code.extract_x_syndrome(syndrome)
 
         pi, px, py, pz = self.get_probabilities()
+        # print("py", py)
 
         probabilities_x = px + py
         probabilities_z = pz + py
@@ -141,19 +146,18 @@ class BeliefPropagationOSDDecoder(BaseDecoder):
             self.z_decoder.update_channel_probs(probabilities_z)
 
             # Decode Z errors
-            self.z_decoder.decode(syndrome_x)
-            z_correction = self.z_decoder.osdw_decoding
+            z_correction = self.z_decoder.decode(syndrome_x)
 
             # Bayes update of the probability
             if self._channel_update:
                 new_x_probs = self.update_probabilities(
                     z_correction, px, py, pz, direction="z->x"
                 )
+                print("new x probs", new_x_probs)
                 self.x_decoder.update_channel_probs(new_x_probs)
 
             # Decode X errors
-            self.x_decoder.decode(syndrome_z)
-            x_correction = self.x_decoder.osdw_decoding
+            x_correction = self.x_decoder.decode(syndrome_z)
 
             correction = np.concatenate([x_correction, z_correction])
         else:
@@ -162,8 +166,7 @@ class BeliefPropagationOSDDecoder(BaseDecoder):
             self.decoder.update_channel_probs(probabilities)
 
             # Decode all errors
-            self.decoder.decode(syndrome)
-            correction = self.decoder.osdw_decoding
+            correction = self.decoder.decode(syndrome)
             correction = np.concatenate(
                 [correction[n_qubits:], correction[:n_qubits]]
             )

@@ -11,13 +11,14 @@ from .codes import (
     Toric2DCode, Planar2DCode, RotatedPlanar2DCode,
     Toric3DCode, RotatedPlanar3DCode, RotatedToric3DCode,
     Color666PlanarCode, Color666ToricCode, Color488Code,
-    Color3DCode, RhombicToricCode, RhombicPlanarCode,
-    XCubeCode, HollowPlanar3DCode, HollowRhombicCode,
-    FoliatedCode, BaconShorCode
+    BaconShorCode, Color3DCode, TetrahedralColor3DCode,
+    RhombicToricCode, RhombicPlanarCode,
+    XCubeCode, HollowPlanar3DCode, HollowRhombicCode, FoliatedCode
 )
 from .decoders import (
     SweepMatchDecoder, XCubeMatchingDecoder,
-    RotatedSweepMatchDecoder
+    RotatedSweepMatchDecoder,
+    UnionFindDecoder
 )
 from .decoders import BeliefPropagationOSDDecoder
 from .decoders import MemoryBeliefPropagationDecoder
@@ -60,6 +61,8 @@ CODES = {
     'Color666ToricCode': Color666ToricCode,
     'Color488Code': Color488Code,
     'Color3DCode': Color3DCode,
+    'TetrahedralColor3DCode': TetrahedralColor3DCode,
+    'BaconShorCode': BaconShorCode,
     'Toric3DCode': Toric3DCode,
     'Planar3DCode': RotatedPlanar3DCode,
     'RotatedPlanar3DCode': RotatedPlanar3DCode,
@@ -69,8 +72,7 @@ CODES = {
     'XCubeCode': XCubeCode,
     'HollowPlanar3DCode': HollowPlanar3DCode,
     'HollowRhombicCode': HollowRhombicCode,
-    'FoliatedCode': FoliatedCode,
-    'BaconShorCode': BaconShorCode
+    'FoliatedCode': FoliatedCode
 }
 ERROR_MODELS = {
     'PauliErrorModel': PauliErrorModel
@@ -81,7 +83,8 @@ DECODERS: Dict[str, Any] = {
     'RotatedSweepMatchDecoder': RotatedSweepMatchDecoder,
     'BeliefPropagationOSDDecoder': BeliefPropagationOSDDecoder,
     'MemoryBeliefPropagationDecoder': MemoryBeliefPropagationDecoder,
-    'XCubeMatchingDecoder': XCubeMatchingDecoder
+    'XCubeMatchingDecoder': XCubeMatchingDecoder,
+    'UnionFindDecoder': UnionFindDecoder
 }
 
 # Slurm automation config.
